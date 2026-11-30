@@ -1,7 +1,7 @@
 from asyncio.log import logger
 import random
 import circleshape
-import pygame
+import pygame # type: ignore
 import constants
 from logger import log_event
 

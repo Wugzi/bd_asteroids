@@ -1,6 +1,6 @@
 import logger
-import pygame
-from pygame.display import update
+import pygame # type: ignore
+from pygame.display import update # type: ignore
 from asteroid import Asteroid
 import constants
 from logger import log_event, log_state
