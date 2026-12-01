@@ -4,8 +4,11 @@ import circleshape
 from shot import Shot
 
 class Player(circleshape.CircleShape):
-    def __init__(self, x, y):
+    def __init__(self, x, y, screen_width: int, screen_height: int):
         super().__init__(x, y, constants.PLAYER_RADIUS)
+        # Runtime bounds come from main; constants remain startup defaults.
+        self.screen_width = screen_width
+        self.screen_height = screen_height
         self.rotation = 0
         self.shoot_timer = 0.0
         self.thrust = 0.0
@@ -38,10 +41,28 @@ class Player(circleshape.CircleShape):
         if keys[pygame.K_d]:
             self.rotate(dt)
         if keys[pygame.K_SPACE]:
-            self.shoot()    
+            self.shoot() 
+        if keys[pygame.K_ESCAPE]:
+            pygame.quit()
+            exit()
 
+        self.edge_wrap()
         self.apply_thrust(dt)
         self.move(dt)
+
+    def edge_wrap(self) -> None:
+        if self.position.x < 0 - self.radius / 2:
+            self.position.x = self.screen_width + self.radius / 2
+        elif self.position.x > self.screen_width + self.radius / 2:
+            self.position.x = 0 - self.radius / 2
+        if self.position.y < 0 - self.radius / 2:
+            self.position.y = self.screen_height + self.radius / 2
+        elif self.position.y > self.screen_height + self.radius / 2:
+            self.position.y = 0 - self.radius / 2
+
+    def resize(self, screen_width: int, screen_height: int) -> None:
+        self.screen_width = screen_width
+        self.screen_height = screen_height
 
     def apply_thrust(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
@@ -60,9 +81,9 @@ class Player(circleshape.CircleShape):
             return
 
     def move(self, dt: float) -> None:
-        unit_vector = pygame.Vector2(0, 1)
-        rotated_vector = unit_vector.rotate(self.rotation)
-        rotated_with_speed_vector = rotated_vector * constants.PLAYER_SPEED * dt * self.thrust
+        unit_vector = pygame.Vector2(0, 1) 
+        rotated_vector = unit_vector.rotate(self.rotation) * self.thrust
+        rotated_with_speed_vector = rotated_vector * constants.PLAYER_SPEED * dt
         self.position += rotated_with_speed_vector
 
     def shoot(self):
