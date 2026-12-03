@@ -26,6 +26,7 @@ def main():
     )
     clock = pygame.time.Clock()
     dt = 0.0
+    player_score = 0
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
@@ -45,9 +46,15 @@ def main():
     gradient_surf.set_alpha(128)        
     while True:
         logger.log_state()
+        keys = pygame.key.get_pressed()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                print("Game Over! - Final Score:", player_score)
                 return
+            if keys[pygame.K_ESCAPE]:
+                print("Game Over! - Final Score:", player_score)
+                pygame.quit()
+                exit()
             elif event.type == pygame.VIDEORESIZE:  # Check if the user dragged the window borders or maximized/restored the window
                 # Recalculate the Rect and re-render the gradient Surface using the new width (event.w) and height (event.h) supplied by the event
                 screen_resize_width, screen_resize_height = event.w, event.h
@@ -67,7 +74,7 @@ def main():
         for object in asteroids:
             if object.collides_with(player):
                 logger.log_event("player_hit")
-                print("Game Over!")
+                print("Game Over! - Final Score:", player_score)
                 sys.exit()
         for object in asteroids:
             for shot in shots:
@@ -75,6 +82,7 @@ def main():
                     logger.log_event("asteroid_shot")
                     object.split()
                     shot.kill()
+                    player_score += 1
         for object in drawable:
             object.draw(screen) 
         screen.blit(gradient_surf, top_rect)
